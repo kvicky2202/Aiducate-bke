@@ -5808,6 +5808,7 @@ export namespace Prisma {
   }
 
   export type AssignmentMinAggregateOutputType = {
+    instructions: string | null
     id: string | null
     classId: string | null
     materialId: string | null
@@ -5820,6 +5821,7 @@ export namespace Prisma {
   }
 
   export type AssignmentMaxAggregateOutputType = {
+    instructions: string | null
     id: string | null
     classId: string | null
     materialId: string | null
@@ -5832,6 +5834,7 @@ export namespace Prisma {
   }
 
   export type AssignmentCountAggregateOutputType = {
+    instructions: number
     id: number
     classId: number
     materialId: number
@@ -5858,6 +5861,7 @@ export namespace Prisma {
   }
 
   export type AssignmentMinAggregateInputType = {
+    instructions?: true
     id?: true
     classId?: true
     materialId?: true
@@ -5870,6 +5874,7 @@ export namespace Prisma {
   }
 
   export type AssignmentMaxAggregateInputType = {
+    instructions?: true
     id?: true
     classId?: true
     materialId?: true
@@ -5882,6 +5887,7 @@ export namespace Prisma {
   }
 
   export type AssignmentCountAggregateInputType = {
+    instructions?: true
     id?: true
     classId?: true
     materialId?: true
@@ -5981,6 +5987,7 @@ export namespace Prisma {
   }
 
   export type AssignmentGroupByOutputType = {
+    instructions: string | null
     id: string
     classId: string
     materialId: string | null
@@ -6012,6 +6019,7 @@ export namespace Prisma {
 
 
   export type AssignmentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    instructions?: boolean
     id?: boolean
     classId?: boolean
     materialId?: boolean
@@ -6024,6 +6032,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["assignment"]>
 
   export type AssignmentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    instructions?: boolean
     id?: boolean
     classId?: boolean
     materialId?: boolean
@@ -6036,6 +6045,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["assignment"]>
 
   export type AssignmentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    instructions?: boolean
     id?: boolean
     classId?: boolean
     materialId?: boolean
@@ -6048,6 +6058,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["assignment"]>
 
   export type AssignmentSelectScalar = {
+    instructions?: boolean
     id?: boolean
     classId?: boolean
     materialId?: boolean
@@ -6059,12 +6070,13 @@ export namespace Prisma {
     score?: boolean
   }
 
-  export type AssignmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "classId" | "materialId" | "title" | "dueDate" | "totalPoints" | "status" | "submissionCount" | "score", ExtArgs["result"]["assignment"]>
+  export type AssignmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"instructions" | "id" | "classId" | "materialId" | "title" | "dueDate" | "totalPoints" | "status" | "submissionCount" | "score", ExtArgs["result"]["assignment"]>
 
   export type $AssignmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Assignment"
     objects: {}
     scalars: $Extensions.GetPayloadResult<{
+      instructions: string | null
       id: string
       classId: string
       materialId: string | null
@@ -6157,8 +6169,8 @@ export namespace Prisma {
      * // Get first 10 Assignments
      * const assignments = await prisma.assignment.findMany({ take: 10 })
      * 
-     * // Only select the `id`
-     * const assignmentWithIdOnly = await prisma.assignment.findMany({ select: { id: true } })
+     * // Only select the `instructions`
+     * const assignmentWithInstructionsOnly = await prisma.assignment.findMany({ select: { instructions: true } })
      * 
      */
     findMany<T extends AssignmentFindManyArgs>(args?: SelectSubset<T, AssignmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -6202,9 +6214,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Create many Assignments and only return the `id`
-     * const assignmentWithIdOnly = await prisma.assignment.createManyAndReturn({
-     *   select: { id: true },
+     * // Create many Assignments and only return the `instructions`
+     * const assignmentWithInstructionsOnly = await prisma.assignment.createManyAndReturn({
+     *   select: { instructions: true },
      *   data: [
      *     // ... provide data here
      *   ]
@@ -6293,9 +6305,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Assignments and only return the `id`
-     * const assignmentWithIdOnly = await prisma.assignment.updateManyAndReturn({
-     *   select: { id: true },
+     * // Update zero or more Assignments and only return the `instructions`
+     * const assignmentWithInstructionsOnly = await prisma.assignment.updateManyAndReturn({
+     *   select: { instructions: true },
      *   where: {
      *     // ... provide filter here
      *   },
@@ -6497,6 +6509,7 @@ export namespace Prisma {
    * Fields of the Assignment model
    */
   interface AssignmentFieldRefs {
+    readonly instructions: FieldRef<"Assignment", 'String'>
     readonly id: FieldRef<"Assignment", 'String'>
     readonly classId: FieldRef<"Assignment", 'String'>
     readonly materialId: FieldRef<"Assignment", 'String'>
@@ -20227,6 +20240,7 @@ export namespace Prisma {
 
 
   export const AssignmentScalarFieldEnum: {
+    instructions: 'instructions',
     id: 'id',
     classId: 'classId',
     materialId: 'materialId',
@@ -20746,6 +20760,7 @@ export namespace Prisma {
     AND?: AssignmentWhereInput | AssignmentWhereInput[]
     OR?: AssignmentWhereInput[]
     NOT?: AssignmentWhereInput | AssignmentWhereInput[]
+    instructions?: StringNullableFilter<"Assignment"> | string | null
     id?: StringFilter<"Assignment"> | string
     classId?: StringFilter<"Assignment"> | string
     materialId?: StringNullableFilter<"Assignment"> | string | null
@@ -20758,6 +20773,7 @@ export namespace Prisma {
   }
 
   export type AssignmentOrderByWithRelationInput = {
+    instructions?: SortOrderInput | SortOrder
     id?: SortOrder
     classId?: SortOrder
     materialId?: SortOrderInput | SortOrder
@@ -20774,6 +20790,7 @@ export namespace Prisma {
     AND?: AssignmentWhereInput | AssignmentWhereInput[]
     OR?: AssignmentWhereInput[]
     NOT?: AssignmentWhereInput | AssignmentWhereInput[]
+    instructions?: StringNullableFilter<"Assignment"> | string | null
     classId?: StringFilter<"Assignment"> | string
     materialId?: StringNullableFilter<"Assignment"> | string | null
     title?: StringFilter<"Assignment"> | string
@@ -20785,6 +20802,7 @@ export namespace Prisma {
   }, "id">
 
   export type AssignmentOrderByWithAggregationInput = {
+    instructions?: SortOrderInput | SortOrder
     id?: SortOrder
     classId?: SortOrder
     materialId?: SortOrderInput | SortOrder
@@ -20805,6 +20823,7 @@ export namespace Prisma {
     AND?: AssignmentScalarWhereWithAggregatesInput | AssignmentScalarWhereWithAggregatesInput[]
     OR?: AssignmentScalarWhereWithAggregatesInput[]
     NOT?: AssignmentScalarWhereWithAggregatesInput | AssignmentScalarWhereWithAggregatesInput[]
+    instructions?: StringNullableWithAggregatesFilter<"Assignment"> | string | null
     id?: StringWithAggregatesFilter<"Assignment"> | string
     classId?: StringWithAggregatesFilter<"Assignment"> | string
     materialId?: StringNullableWithAggregatesFilter<"Assignment"> | string | null
@@ -21885,6 +21904,7 @@ export namespace Prisma {
   }
 
   export type AssignmentCreateInput = {
+    instructions?: string | null
     id: string
     classId: string
     materialId?: string | null
@@ -21897,6 +21917,7 @@ export namespace Prisma {
   }
 
   export type AssignmentUncheckedCreateInput = {
+    instructions?: string | null
     id: string
     classId: string
     materialId?: string | null
@@ -21909,6 +21930,7 @@ export namespace Prisma {
   }
 
   export type AssignmentUpdateInput = {
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     classId?: StringFieldUpdateOperationsInput | string
     materialId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21921,6 +21943,7 @@ export namespace Prisma {
   }
 
   export type AssignmentUncheckedUpdateInput = {
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     classId?: StringFieldUpdateOperationsInput | string
     materialId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21933,6 +21956,7 @@ export namespace Prisma {
   }
 
   export type AssignmentCreateManyInput = {
+    instructions?: string | null
     id: string
     classId: string
     materialId?: string | null
@@ -21945,6 +21969,7 @@ export namespace Prisma {
   }
 
   export type AssignmentUpdateManyMutationInput = {
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     classId?: StringFieldUpdateOperationsInput | string
     materialId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21957,6 +21982,7 @@ export namespace Prisma {
   }
 
   export type AssignmentUncheckedUpdateManyInput = {
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     classId?: StringFieldUpdateOperationsInput | string
     materialId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -23077,6 +23103,7 @@ export namespace Prisma {
   }
 
   export type AssignmentCountOrderByAggregateInput = {
+    instructions?: SortOrder
     id?: SortOrder
     classId?: SortOrder
     materialId?: SortOrder
@@ -23095,6 +23122,7 @@ export namespace Prisma {
   }
 
   export type AssignmentMaxOrderByAggregateInput = {
+    instructions?: SortOrder
     id?: SortOrder
     classId?: SortOrder
     materialId?: SortOrder
@@ -23107,6 +23135,7 @@ export namespace Prisma {
   }
 
   export type AssignmentMinOrderByAggregateInput = {
+    instructions?: SortOrder
     id?: SortOrder
     classId?: SortOrder
     materialId?: SortOrder

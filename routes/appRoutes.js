@@ -1,3 +1,4 @@
+import { verifyToken } from '../middleware/authMiddleware.js';
 import express from 'express';
 import {
   listUsers,
@@ -73,7 +74,7 @@ router.post('/classMaterials', (req, res, next) => {
 router.delete('/classMaterials/:id', deleteClassMaterial);
 
 router.get('/assignments', listAssignments);
-router.post('/assignments', postAssignment);
+router.post('/assignments', verifyToken, postAssignment);
 router.get('/assignments/:id', getAssignmentById);
 router.patch('/assignments/:id', patchAssignment);
 router.get('/assignmentQuizzes', listAssignmentQuizzes);

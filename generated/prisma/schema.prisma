@@ -59,6 +59,7 @@ model ClassMaterial {
 }
 
 model Assignment {
+  instructions    String?
   id              String  @id
   classId         String
   materialId      String?

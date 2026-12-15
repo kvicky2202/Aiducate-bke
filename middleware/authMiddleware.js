@@ -20,7 +20,7 @@ export const extractToken = (req) => {
 
   const headerRole = String(req.headers['x-auth-role'] || '').toLowerCase();
   const roleCookie = readRoleCookie(req, headerRole);
-  if (roleCookie) return roleCookie;
+  if (headerRole) return roleCookie;
 
   const student = req.cookies?.token_student;
   const teacher = req.cookies?.token_teacher;
@@ -37,6 +37,10 @@ export const verifyToken = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret-change-me');
+    const role = String(req.headers["x-auth-role"] || "").toLowerCase();
+    if (role && decoded.role !== role) {
+      return res.status(403).json({ success: false, message: "Account does not match this portal." });
+    }
     req.user = decoded; // { id, username, role }
     next();
   } catch (error) {

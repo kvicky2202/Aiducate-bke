@@ -3,8 +3,8 @@ import OpenAI from 'openai';
 const DEFAULT_OPENROUTER_MODEL = 'openrouter/free';
 const FALLBACK_MODELS = [
   'openrouter/free',
-  'meta-llama/llama-3.3-70b-instruct:free',
-  'mistralai/mistral-7b-instruct:free',
+  'google/gemma-4-26b-a4b-it:free',
+  'google/gemma-4-31b-it:free',
 ];
 
 let cachedClient = null;
@@ -119,7 +119,7 @@ function publicAiError(error) {
 /**
  * @param {{ system: string, messages: Array<{ role: 'user' | 'assistant', content: string }>, maxTokens?: number }} opts
  */
-export async function chatCompletion({ system, messages, maxTokens = 600 }) {
+export async function chatCompletion({ system, messages, maxTokens = 600, json = false }) {
   const config = getAiConfig();
   const openai = getClient();
   if (!config || !openai) {
@@ -135,17 +135,20 @@ export async function chatCompletion({ system, messages, maxTokens = 600 }) {
         model,
         messages: [{ role: 'system', content: system }, ...messages],
         max_tokens: maxTokens,
-        temperature: 0.65,
+        temperature: json ? 0.25 : 0.65,
+        ...(json ? { response_format: { type: "json_object" } } : {}),
       });
 
       const text = response.choices[0]?.message?.content?.trim() ?? '';
+      if (json && text) JSON.parse(text);
       if (text) {
         return { text, usedAi: true, model };
       }
       lastError = new Error(`Empty reply from ${model}`);
     } catch (error) {
       lastError = error;
-      console.error(`AI call failed for ${model}:`, error?.message || error);
+      console.error(`AI call failed for ${model}:`, error?.status || error?.name);
+      if ([401, 402].includes(error?.status)) break;
     }
   }
 

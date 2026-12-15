@@ -66,6 +66,9 @@ export const postAssignment = async (req, res) => {
     const classroom = await prisma.classroom.findUnique({ where: { id: classId } });
     if (!classroom) return res.status(404).json({ message: 'Class not found.' });
 
+    if (req.user.role !== 'teacher' || classroom.teacherId !== req.user.id) {
+      return res.status(403).json({ message: 'Choose one of your own classes.' });
+    }
     if (materialId) {
       const material = await prisma.classMaterial.findUnique({ where: { id: materialId } });
       if (!material) return res.status(404).json({ message: 'Material not found.' });
@@ -78,26 +81,28 @@ export const postAssignment = async (req, res) => {
     const quizId = `qset-${Date.now()}`;
     const points = totalPoints ?? normalized.length * 10;
 
-    const assignment = await prisma.assignment.create({
+    const [assignment, quizRow] = await prisma.$transaction([
+      prisma.assignment.create({
       data: {
         id: assignmentId,
         classId,
         materialId: materialId || null,
         title: title.trim(),
+        instructions: req.body.instructions?.trim() || null,
         dueDate: dueDate?.trim() || 'No deadline',
         totalPoints: Number(points),
         status: status || 'active',
         submissionCount: 0,
       },
-    });
-
-    const quizRow = await prisma.assignmentQuiz.create({
+    }),
+      prisma.assignmentQuiz.create({
       data: {
         id: quizId,
         assignmentId: assignmentId,
         questions: toJson(normalized),
       },
-    });
+      }),
+    ]);
 
     res.status(201).json({
       assignment,

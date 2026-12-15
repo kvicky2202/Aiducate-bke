@@ -270,6 +270,9 @@ export const generateAssignmentQuestions = async (req, res) => {
       questionCount,
     });
 
+    if (!result.usedAi) {
+      return res.status(503).json({ message: 'AI unavailable. Try again or enter questions manually.' });
+    }
     res.json({
       questions: result.questions,
       usedAi: result.usedAi,

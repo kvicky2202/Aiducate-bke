@@ -151,8 +151,8 @@ export async function generateAssignmentQuestionsWithAi({
 
   const contextParts = [];
   if (materialTitle) contextParts.push(`Material: ${materialTitle}`);
-  if (subject) contextParts.push(`Subject: ${subject}`);
-  if (topic) contextParts.push(`Focus topic: ${topic}`);
+  if (subject && !topic) contextParts.push(`Subject: ${subject}`);
+  if (topic) contextParts.push(`Every question must directly test this topic at the requested level: ${topic}`);
   if (sourceText) contextParts.push(`Source content:\n${sourceText.slice(0, MAX_SOURCE_CHARS)}`);
 
   const userPrompt = [
@@ -164,7 +164,8 @@ export async function generateAssignmentQuestionsWithAi({
   const result = await chatCompletion({
     system: QUESTION_SYSTEM,
     messages: [{ role: 'user', content: userPrompt }],
-    maxTokens: 1200,
+    json: true,
+    maxTokens: 1500 + count * 180,
   });
 
   if (!result.text) return null;

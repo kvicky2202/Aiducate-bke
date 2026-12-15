@@ -169,6 +169,7 @@ exports.Prisma.ClassMaterialScalarFieldEnum = {
 };
 
 exports.Prisma.AssignmentScalarFieldEnum = {
+  instructions: 'instructions',
   id: 'id',
   classId: 'classId',
   materialId: 'materialId',
