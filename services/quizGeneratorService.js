@@ -129,12 +129,13 @@ function parseJsonFromAi(text) {
 
 const QUESTION_SYSTEM = `You create multiple-choice quiz questions for K-12 teachers on AIDucate.
 Return ONLY valid JSON with this exact shape:
-{"questions":[{"prompt":"question text","options":["A","B","C","D"],"correctAnswer":0}]}
+{"questions":[{"prompt":"question text","options":["A","B","C","D"],"answerText":"B"}]}
 Rules:
-- correctAnswer is a 0-based index into options
+- answerText must exactly match the correct option text. Check the answer before returning it.
 - Each question needs 4 options when possible (minimum 2)
 - Questions must match the provided source material when source text is given
-- Use clear, age-appropriate language
+- Exactly one option must be correct. Make the question specific enough to exclude all distractors. For example, ask which GAS is released instead of asking for any product of a process.
+- Use clear, age-appropriate language. Do not prefix options with letters.
 - No markdown, no commentary outside JSON`;
 
 /**
@@ -174,7 +175,16 @@ export async function generateAssignmentQuestionsWithAi({
   const rawList = Array.isArray(parsed) ? parsed : parsed?.questions;
   if (!Array.isArray(rawList)) return null;
 
-  const normalized = normalizeAssignmentQuestions(rawList);
+  const checked = rawList.flatMap(q => {
+    if (!q || !Array.isArray(q.options) || !q.options.every(o => typeof o === 'string' && o.trim())) return [];
+    const options = q.options.map(o => o.trim());
+    const correctAnswer = typeof q.answerText === 'string'
+      ? options.indexOf(q.answerText.trim()) : q.correctAnswer;
+    if (!Number.isInteger(correctAnswer) || correctAnswer < 0 || correctAnswer >= options.length ||
+        options.length > 4 || new Set(options).size !== options.length) return [];
+    return [{...q, options, correctAnswer}];
+  });
+  const normalized = normalizeAssignmentQuestions(checked);
   return normalized.length > 0 ? normalized.slice(0, count) : null;
 }
 

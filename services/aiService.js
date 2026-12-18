@@ -1,11 +1,9 @@
+import { localChat } from './localAi.js';
 import OpenAI from 'openai';
 
-const DEFAULT_OPENROUTER_MODEL = 'openrouter/free';
-const FALLBACK_MODELS = [
-  'openrouter/free',
-  'google/gemma-4-26b-a4b-it:free',
-  'google/gemma-4-31b-it:free',
-];
+const DEFAULT_OPENROUTER_MODEL = 'recursive/flint-v1.1:free';
+const FALLBACK_MODELS = [DEFAULT_OPENROUTER_MODEL, 'openrouter/free'];
+const cooldowns = new Map();
 
 let cachedClient = null;
 let cachedConfigKey = null;
@@ -21,6 +19,7 @@ function firstPublicOrigin(raw) {
  * OpenRouter is checked first (free-tier models). Falls back to OpenAI direct.
  */
 export function getAiConfig() {
+  if (process.env.AIDUCATE_AI_DIR) return { provider: 'local', model: 'Qwen3-4B' };
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   if (openRouterKey) {
     const siteUrl =
@@ -121,6 +120,14 @@ function publicAiError(error) {
  */
 export async function chatCompletion({ system, messages, maxTokens = 600, json = false }) {
   const config = getAiConfig();
+  if (config?.provider === 'local') {
+    try {
+      return await localChat({ system, messages, maxTokens, json });
+    } catch (e) {
+      console.warn('Local AI failed', e.cause?.code || e.name);
+      return {text:null,usedAi:false,error:'The local AI model could not respond.'};
+    }
+  }
   const openai = getClient();
   if (!config || !openai) {
     return { text: null, usedAi: false, error: 'AI is not configured.' };
@@ -129,7 +136,8 @@ export async function chatCompletion({ system, messages, maxTokens = 600, json =
   const candidates = config.provider === 'openrouter' ? modelsToTry(config.model) : [config.model];
   let lastError = null;
 
-  for (const model of candidates) {
+  for (const model of candidates.slice(0, 2)) {
+    if (cooldowns.get(model) > Date.now()) continue;
     try {
       const response = await openai.chat.completions.create({
         model,
@@ -137,7 +145,7 @@ export async function chatCompletion({ system, messages, maxTokens = 600, json =
         max_tokens: maxTokens,
         temperature: json ? 0.25 : 0.65,
         ...(json ? { response_format: { type: "json_object" } } : {}),
-      });
+      }, { maxRetries: 0, timeout: 45000 });
 
       const text = response.choices[0]?.message?.content?.trim() ?? '';
       if (json && text) JSON.parse(text);
@@ -147,7 +155,11 @@ export async function chatCompletion({ system, messages, maxTokens = 600, json =
       lastError = new Error(`Empty reply from ${model}`);
     } catch (error) {
       lastError = error;
-      console.error(`AI call failed for ${model}:`, error?.status || error?.name);
+      console.error(`AI call failed for ${model}:`, error?.status || error?.cause?.code || error?.name);
+      if (error?.status === 429) {
+        const seconds = Number(error.headers?.get?.('retry-after')) || 60;
+        cooldowns.set(model, Date.now() + seconds * 1000);
+      }
       if ([401, 402].includes(error?.status)) break;
     }
   }
